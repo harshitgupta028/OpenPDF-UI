@@ -24,8 +24,7 @@ export const lockPdf = (file, password) => {
 
 export const imagesToPdf = (file) => {
   const formData = new FormData();
-  // files.forEach((file) => formData.append("images", file));
-  formData.append("images", file)
+  formData.append("images", file); // ✅ single file
 
   return axios.post(`${API_URL}/images-to-pdf/convert`, formData, {
     responseType: "blob",

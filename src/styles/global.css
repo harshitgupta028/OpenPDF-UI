@@ -1,20 +1,185 @@
+/* ===== Reset ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+/* ===== Background (clean, premium) ===== */
 body {
-  font-family: Arial;
-  background: #f4f6f8;
+  background: #f8fafc;
+  color: #0f172a;
 }
 
+/* ===== App Layout ===== */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== Navbar ===== */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 60px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* ===== Nav Links ===== */
+.nav-links a {
+  margin-left: 24px;
+  text-decoration: none;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.nav-links a:hover {
+  color: #4f46e5;
+}
+
+/* Active link */
+.nav-links .active {
+  color: #4f46e5;
+  font-weight: 600;
+}
+
+/* ===== Page Container ===== */
+.page-container {
+  display: flex;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+/* ===== Card (MAIN UI FIX) ===== */
 .card {
-  width: 300px;
-  margin: 50px auto;
-  padding: 20px;
-  background: white;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 32px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
 }
 
-input,
+/* ===== Headings ===== */
+.card h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #0f172a;
+}
+
+/* ===== Inputs ===== */
+input[type="file"],
+input[type="password"],
+input[type="text"] {
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  font-size: 14px;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+}
+
+input:focus {
+  border-color: #6366f1;
+  background: #ffffff;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* ===== Buttons ===== */
 button {
   width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #4f46e5;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  background: #c7d2fe;
+  cursor: not-allowed;
+}
+
+/* ===== Preview ===== */
+iframe {
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+/* ===== File Name ===== */
+.file-name {
   margin-top: 10px;
-  padding: 8px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* ===== Success Message ===== */
+.success {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #16a34a;
+  font-weight: 500;
+}
+
+/* ===== Spinner ===== */
+.spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid #e0e7ff;
+  border-top: 4px solid #4f46e5;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 20px auto 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 20px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .nav-links a {
+    margin: 0 10px;
+  }
+
+  .card {
+    padding: 24px;
+  }
 }
