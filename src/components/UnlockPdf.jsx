@@ -8,18 +8,22 @@ function UnlockPdf() {
   const [pdfUrl, setPdfUrl] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [showResult, setShowResult] = useState(false);
 
-const handleUpload = async () => {
+
+  const handleUpload = async () => {
   if (!file || !password) return;
 
   try {
     setLoading(true);
-    const res = await unlockPdf(file, password);
 
+    const res = await unlockPdf(file, password);
     const blob = new Blob([res.data], { type: "application/pdf" });
     const url = URL.createObjectURL(blob);
 
     setPdfUrl(url);
+    setShowResult(true);   // 👈 THIS is key
   } finally {
     setLoading(false);
   }
@@ -28,66 +32,100 @@ const handleUpload = async () => {
   const handleDownload = () => {
     const link = document.createElement("a");
     link.href = pdfUrl;
-    link.setAttribute("download", "unlocked.pdf");
+    link.download = "unlocked.pdf";
     link.click();
   };
 
+  const handleDrop = (e) => {
+  e.preventDefault();
+  setIsDragging(false);
+
+  const droppedFile = e.dataTransfer.files[0];
+  if (droppedFile) {
+    setFile(droppedFile);
+  }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true); 
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
   return (
-    <div className="card">
-      <h2>Unlock PDF</h2>
+  <div className="tool-page">
 
-      <input type="file" onChange={(e) => setFile(e.target.files[0])} />
+    {/* ===== RESULT MODE ===== */}
+    {showResult ? (
+      <div className="result-view">
 
-      <div style={{ position: "relative" }}>
-      
-      <input
-        type={showPassword ? "text" : "password"}
-        placeholder="Enter password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-
-      <span
-        onClick={() => setShowPassword(!showPassword)}
-        style={{
-          position: "absolute",
-          right: "12px",
-          top: "50%",
-          transform: "translateY(-50%)",
-          cursor: "pointer",
-          fontSize: "12px",
-          color: "#64748b"
-        }}
-      >
-        {showPassword ? "Hide" : "Show"}
-      </span>
-    </div>
-
-      <button onClick={handleUpload} disabled={loading}>
-        {loading ? "Unlocking..." : "Unlock"}
-      </button>
-
-      {loading && <Spinner text="Unlocking PDF..." />}
-
-      {pdfUrl && (
-        <>
-          <div style={{ marginTop: "20px" }}>
-            <h3>Preview</h3>
-            <iframe
-              src={pdfUrl}
-              width="100%"
-              height="600px"
-              title="PDF Preview"
-            />
-          </div>
-
-          <button onClick={handleDownload} style={{ marginTop: "10px" }}>
-            Download PDF
+        {/* Top Action Bar */}
+        <div className="result-header">
+          <button className="new-btn" onClick={() => {
+            setShowResult(false);
+            setFile(null);
+            setPassword("");
+            setPdfUrl(null);
+          }}>
+            + New File
           </button>
-        </>
-      )}
-    </div>
-  );
+
+          <button className="btn" onClick={handleDownload}>
+            Download
+          </button>
+        </div>
+
+        {/* PDF Viewer */}
+        <iframe src={pdfUrl} title="PDF Preview" />
+
+      </div>
+    ) : (
+
+      /* ===== FORM MODE ===== */
+      <>
+        <h1 className="tool-title">Unlock PDF</h1>
+
+        <div
+          className={`upload-box ${isDragging ? "dragging" : ""}`}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+        >
+          <input
+            type="file"
+            id="fileUpload"
+            onChange={(e) => setFile(e.target.files[0])}
+          />
+          <label htmlFor="fileUpload">
+            {file ? file.name : "Drag & drop PDF or click to upload"}
+          </label>
+        </div>
+
+        <div className="password-wrapper">
+          <input
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <span onClick={() => setShowPassword(!showPassword)}>
+            {showPassword ? "Hide" : "Show"}
+          </span>
+        </div>
+
+        <button onClick={handleUpload} disabled={loading}>
+          {loading ? "Unlocking..." : "Unlock PDF"}
+        </button>
+
+        {loading && <Spinner text="Unlocking PDF..." />}
+      </>
+    )}
+
+  </div>
+);
 }
 
 export default UnlockPdf;

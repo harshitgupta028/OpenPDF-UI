@@ -6,7 +6,9 @@ function ImagesToPdf() {
   const [file, setFile] = useState(null);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
+  // ===== Upload =====
   const handleUpload = async () => {
     if (!file) return;
 
@@ -14,9 +16,8 @@ function ImagesToPdf() {
       setLoading(true);
 
       const res = await imagesToPdf(file);
-
       const blob = new Blob([res.data], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
 
       setPdfUrl(url);
     } catch (err) {
@@ -26,6 +27,7 @@ function ImagesToPdf() {
     }
   };
 
+  // ===== Download =====
   const handleDownload = () => {
     const link = document.createElement("a");
     link.href = pdfUrl;
@@ -33,6 +35,28 @@ function ImagesToPdf() {
     link.click();
   };
 
+  // ===== Drag & Drop =====
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+
+    const droppedFile = e.dataTransfer.files[0];
+    if (droppedFile) {
+      setFile(droppedFile);
+      setPdfUrl(null);
+    }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  // Cleanup
   useEffect(() => {
     return () => {
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
@@ -40,40 +64,57 @@ function ImagesToPdf() {
   }, [pdfUrl]);
 
   return (
-    <div className="card">
-      <h2>Convert Image to PDF</h2>
+    <div className="tool-page">
 
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => {
-          setFile(e.target.files[0]);
-          setPdfUrl(null);
-        }}
-      />
+      <h1 className="tool-title">Images to PDF</h1>
 
-      <button onClick={handleUpload} disabled={loading}>
+      {/* ===== Upload Box ===== */}
+      <div
+        className={`upload-box ${isDragging ? "dragging" : ""}`}
+        onDrop={handleDrop}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+      >
+        <input
+          type="file"
+          id="imageUpload"
+          accept="image/*"
+          onChange={(e) => {
+            setFile(e.target.files[0]);
+            setPdfUrl(null);
+          }}
+        />
+
+        <label htmlFor="imageUpload">
+          {file ? file.name : "Drag & drop image or click to upload"}
+        </label>
+      </div>
+
+      {/* ===== Action Button ===== */}
+      <button className="btn" onClick={handleUpload} disabled={loading}>
         {loading ? "Converting..." : "Convert to PDF"}
-        </button>
+      </button>
 
-        {loading && <Spinner text="Converting images..." />}
+      {/* ===== Loader ===== */}
+      {loading && <Spinner text="Converting images..." />}
 
+      {/* ===== Preview ===== */}
       {pdfUrl && !loading && (
-        <>
-          <div style={{ marginTop: "20px" }}>
+        <div className="preview-section">
+
+          <div className="preview-header">
             <h3>Preview</h3>
-            <iframe
-              src={pdfUrl}
-              width="100%"
-              height="600px"
-              title="PDF Preview"
-            />
+            <button className="btn" onClick={handleDownload}>
+              Download
+            </button>
           </div>
 
-          <button onClick={handleDownload} style={{ marginTop: "10px" }}>
-            Download PDF
-          </button>
-        </>
+          <iframe
+            src={pdfUrl}
+            title="PDF Preview"
+          />
+
+        </div>
       )}
     </div>
   );
